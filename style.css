@@ -74,3 +74,19 @@ button {
   background: cyan !important;
   border: 2px solid white;
 }
+
+.cell.diag-attack {
+  background: linear-gradient(
+    var(--angle),
+    red 50%,
+    transparent 50%
+  );
+}
+
+.cell.full-attack {
+  background: red !important;
+}
+
+.cell.attack.diag-attack {
+  background: red
+}

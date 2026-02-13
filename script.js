@@ -12,8 +12,6 @@ let player = {
 };
 
 
-
-// Criar grid 4x4
 for (let r = 1; r <= 4; r++) {
   for (let c = 1; c <= 4; c++) {
     const div = document.createElement("div");
@@ -30,7 +28,6 @@ drawPlayer();
 function randomSequence() {
   sequence = [];
 
-  // Centros permitidos
   const centers = [
     { row: 2, col: 2 },
     { row: 2, col: 3 },
@@ -38,18 +35,14 @@ function randomSequence() {
     { row: 3, col: 3 }
   ];
 
-  // 🎯 Escolhe centro aleatório
   const chosenCenter = centers[Math.floor(Math.random() * centers.length)];
 
-  // Linhas e colunas disponíveis
   let rows = [1, 2, 3, 4];
   let cols = [1, 2, 3, 4];
 
-  // Remove linha e coluna do centro
   rows = rows.filter(r => r !== chosenCenter.row);
   cols = cols.filter(c => c !== chosenCenter.col);
 
-  // Embaralhar restantes (Fisher-Yates)
   function shuffle(array) {
     for (let i = array.length - 1; i > 0; i--) {
       let j = Math.floor(Math.random() * (i + 1));
@@ -60,15 +53,10 @@ function randomSequence() {
   shuffle(rows);
   shuffle(cols);
 
-  // Montar sequência
-
-  // Primeira posição (antes do centro)
   sequence.push({ row: rows[0], col: cols[0] });
 
-  // Segunda posição = centro obrigatório
   sequence.push(chosenCenter);
 
-  // Terceira e quarta posições
   sequence.push({ row: rows[1], col: cols[1] });
   sequence.push({ row: rows[2], col: cols[2] });
 }
@@ -92,23 +80,19 @@ function clearHighlights(type) {
 }
 
 function startGame() {
-    randomSequence();
-    bar.style.width = "0%";
+  randomSequence();
+  bar.style.width = "0%";
 
-    let progress = 0;
-    let step = 0;
+  let progress = 0;
+  let step = 0;
 
-    let interval = setInterval(() => {
+  let interval = setInterval(() => {
     progress += 25;
     bar.style.width = progress + "%";
 
     let attack = sequence[step];
+    
     highlight(attack.row, attack.col, "warning");
-    /*
-    setTimeout(() => {
-      clearHighlights("warning");
-    }, 700);
-    */
     step++;
 
     if (step >= sequence.length) {
@@ -126,6 +110,21 @@ function startAttackPhase() {
 
     let attack = sequence[step];
 
+    // 45,135,225,315
+    if (step === 0) {
+      diagonalHalfAttack(1, 1, "225deg");
+      diagonalHalfAttack(1, 2);
+      diagonalHalfAttack(1, 3);
+      diagonalHalfAttack(1, 4, "135deg");
+      diagonalHalfAttack(2, 2, "225deg");
+      diagonalHalfAttack(3, 2, "315deg");
+      diagonalHalfAttack(2, 3, "135deg");
+      diagonalHalfAttack(3, 3, "45deg");
+      diagonalHalfAttack(4, 1, "315deg");
+      diagonalHalfAttack(4, 2);
+      diagonalHalfAttack(4, 3);
+      diagonalHalfAttack(4, 4, "45deg");      
+    }
     removeWarning(attack.row, attack.col);
 
     highlight(attack.row, attack.col, "attack");
@@ -184,3 +183,30 @@ document.addEventListener("keydown", (e) => {
 });
 
 startBtn.addEventListener("click", startGame);
+
+
+function diagonalHalfAttack(row, col, angle, corner) {
+  const cell = cells.find(c =>
+    c.dataset.row == row &&
+    c.dataset.col == col
+  );
+
+  if (!cell) return;
+
+  if (angle == null) {
+    cell.classList.add("full-attack");
+
+    setTimeout(() => {
+    cell.classList.remove("full-attack");
+  }, 1000);
+  }
+  else {
+  cell.style.setProperty("--angle", angle);
+  cell.classList.add("diag-attack");
+
+  setTimeout(() => {
+    cell.classList.remove("diag-attack");
+    cell.style.removeProperty("--angle");
+  }, 1000);
+}
+}
