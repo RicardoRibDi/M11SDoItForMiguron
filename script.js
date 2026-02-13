@@ -2,15 +2,28 @@ const arena = document.getElementById("arena");
 const bar = document.getElementById("bar");
 const startBtn = document.getElementById("startBtn");
 const livesDisplay = document.getElementById("lives");
+const playerElement = document.getElementById("player");
 
 let sequence = [];
 let cells = [];
+
 let player = {
-  row: 4,
-  col: 2,
+  x: 5,
+  y: 5,
+  size: 5,
+  speed: 2,
   lives: 3
 };
 
+let keys = {};
+
+document.addEventListener("keydown", e => {
+  keys[e.key] = true;
+});
+
+document.addEventListener("keyup", e => {
+  keys[e.key] = false;
+});
 
 for (let r = 1; r <= 4; r++) {
   for (let c = 1; c <= 4; c++) {
@@ -23,7 +36,41 @@ for (let r = 1; r <= 4; r++) {
   }
 }
 
-drawPlayer();
+function update() {
+
+  if (keys["w"]) player.y -= player.speed;
+  if (keys["s"]) player.y += player.speed;
+  if (keys["a"]) player.x -= player.speed;
+  if (keys["d"]) player.x += player.speed;
+
+  const arenaRect = arena.getBoundingClientRect();
+
+  if (player.x < 0) player.x = 0;
+  if (player.y < 0) player.y = 0;
+  if (player.x > arenaRect.width - player.size) player.x = arenaRect.width - player.size;
+  if (player.y > arenaRect.height - player.size) player.y = arenaRect.height - player.size;
+
+  playerElement.style.left = player.x + "px";
+  playerElement.style.top = player.y + "px";
+
+  requestAnimationFrame(update);
+}
+
+update();
+
+function centerPlayer() {
+  const arenaRect = arena.getBoundingClientRect();
+
+  const cellWidth = arenaRect.width / 4;
+  const cellHeight = arenaRect.height / 4;
+
+  player.x = cellWidth * 1.5 - player.size / 2;
+  player.y = cellHeight * 1.5 - player.size / 2;
+
+  playerElement.style.left = player.x + "px";
+  playerElement.style.top = player.y + "px";
+}
+
 
 function randomSequence() {
   sequence = [];
@@ -79,7 +126,8 @@ function clearHighlights(type) {
   });
 }
 
-function startGame() {
+function startGame() {   
+  centerPlayer();
   randomSequence();
   bar.style.width = "0%";
 
@@ -150,40 +198,7 @@ function removeWarning(row, col) {
   });
 }
 
-function drawPlayer() {
-  cells.forEach(cell => {
-    cell.classList.remove("player");
-  });
-
-  const cell = cells.find(c =>
-    c.dataset.row == player.row &&
-    c.dataset.col == player.col
-  );
-
-  if (cell) {
-    cell.classList.add("player");
-  }
-}
-
-document.addEventListener("keydown", (e) => {
-  if (e.key === "ArrowUp" && player.row > 1) {
-    player.row--;
-  }
-  if (e.key === "ArrowDown" && player.row < 4) {
-    player.row++;
-  }
-  if (e.key === "ArrowLeft" && player.col > 1) {
-    player.col--;
-  }
-  if (e.key === "ArrowRight" && player.col < 4) {
-    player.col++;
-  }
-
-  drawPlayer();
-});
-
 startBtn.addEventListener("click", startGame);
-
 
 function diagonalHalfAttack(row, col, angle, corner) {
   const cell = cells.find(c =>
@@ -201,12 +216,12 @@ function diagonalHalfAttack(row, col, angle, corner) {
   }, 1000);
   }
   else {
-  cell.style.setProperty("--angle", angle);
-  cell.classList.add("diag-attack");
+    cell.style.setProperty("--angle", angle);
+    cell.classList.add("diag-attack");
 
-  setTimeout(() => {
-    cell.classList.remove("diag-attack");
-    cell.style.removeProperty("--angle");
-  }, 1000);
-}
+    setTimeout(() => {
+      cell.classList.remove("diag-attack");
+      cell.style.removeProperty("--angle");
+    }, 1000);
+  }
 }
